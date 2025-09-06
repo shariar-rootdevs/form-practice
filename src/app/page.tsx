@@ -116,6 +116,7 @@ export default function Home() {
     handleSubmit,
     watch,
     control,
+    trigger,
     formState: { errors },
   } = useForm<DataType>({
     resolver: zodResolver(schema),
@@ -129,11 +130,6 @@ export default function Home() {
           game: 'Cricket',
           favouritePlayer: 'AB Devillers',
         },
-
-        {
-          game: 'football',
-          favouritePlayer: 'Messi',
-        },
       ],
     },
   })
@@ -144,8 +140,13 @@ export default function Home() {
 
   const allhobies = useFieldArray({ control, name: 'multihobby' })
 
-  const addNewHobby = () => {
-    allhobies.append({ game: '', favouritePlayer: '' })
+  const addNewHobby = async () => {
+    const isValid = await trigger('multihobby')
+    if (isValid) {
+      allhobies.append({ game: '', favouritePlayer: '' })
+    } else {
+      console.log('Fix errors before adding new hobby')
+    }
   }
 
   console.log(errors)
@@ -243,7 +244,7 @@ export default function Home() {
                 </div>
 
                 <div>
-                  <p className='text-sm pb-[2px]'>Favourite Sports and Game</p>
+                  <p className='text-sm pb-[2px]'>Favourite Sports and Athlete</p>
                   {allhobies.fields.length > 0 ? (
                     allhobies.fields.map((feild, index) => (
                       <div key={index} className=''>
