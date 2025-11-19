@@ -1,52 +1,79 @@
 'use client'
+import { loginSchema } from '@/schemas/loginSchema'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff } from 'lucide-react'
-import { FormEvent, useState } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import z from 'zod'
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    console.log('Form submitted here')
+
+  type loginFormType = z.infer<typeof loginSchema>
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<loginFormType>({ resolver: zodResolver(loginSchema) })
+
+  function onSubmit(data: loginFormType) {
+    console.log('Submitted data is', data)
   }
+
   return (
-    <div className='px-4 py-5 bg-white rounded-xl shadow-md'>
-      <form onSubmit={handleSubmit}>
-        <h2 className='text-center text-xl font-bold'>Login</h2>{' '}
-        <div className='min-w-md space-y-3'>
-          <div className='w-full flex flex-col gap-2'>
+    <div className='min-w-lg mx-auto mt-10 px-4 py-6 bg-white rounded-xl shadow-md'>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <h2 className='text-center text-2xl font-bold mb-6'>Login</h2>
+
+        <div className='flex flex-col gap-4'>
+          <div className='flex flex-col gap-2'>
             <label className='text-gray-600' htmlFor='email'>
-              Email :
+              Email
             </label>
             <input
               type='email'
+              {...register('email')}
               id='email'
-              name='email'
-              className='border border-gray-400 rounded-md px-2 py-1 w-full focus:outline-none focus:border-blue-500'
+              placeholder='Enter your email'
+              autoComplete='email'
+              required
+              className='border border-gray-400 rounded-md px-3 py-2 w-full focus:outline-none focus:border-blue-500'
             />
+            {errors && errors.email && (
+              <p className='text-md text-red-400'>{errors.email.message}</p>
+            )}
           </div>
 
-          <div className='w-full flex flex-col gap-2'>
-            <label className='text-gray-600' htmlFor='email'>
-              Password :
+          <div className='flex flex-col gap-2'>
+            <label className='text-gray-600' htmlFor='password'>
+              Password
             </label>
-            <div className='border border-gray-400 rounded-md  focus-within:border-blue-500 relative'>
+            <div className='border border-gray-400 rounded-md focus-within:border-blue-500 relative'>
               <input
-                type={showPassword ? 'password' : 'text'}
+                type={showPassword ? 'text' : 'password'}
                 id='password'
-                name='password'
-                className=' px-2 py-1 w-full outline-none '
+                {...register('password')}
+                placeholder='Enter your password'
+                autoComplete='current-password'
+                required
+                className='px-3 py-2 w-full pr-10 outline-none'
               />
+              {errors && errors.password && (
+                <p className='text-md text-red-400'>{errors.password.message}</p>
+              )}
               {showPassword ? (
                 <EyeOff
                   onClick={() => setShowPassword(prev => !prev)}
                   size={18}
                   className='absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer'
+                  aria-label='Hide password'
                 />
               ) : (
                 <Eye
                   onClick={() => setShowPassword(prev => !prev)}
                   size={18}
                   className='absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer'
+                  aria-label='Show password'
                 />
               )}
             </div>
@@ -54,7 +81,7 @@ export default function LoginForm() {
 
           <button
             type='submit'
-            className='bg-blue-500 p-1 rounded-xl text-white font-medium cursor-pointer w-full'
+            className='bg-blue-500 px-4 py-2 rounded-md text-white font-medium cursor-pointer w-full hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400'
           >
             Submit
           </button>
