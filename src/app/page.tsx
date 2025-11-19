@@ -1,7 +1,9 @@
+import LoginForm from './components/LoginForm'
+
 export default function page() {
   return (
-    <div className='flex h-screen justify-center items-center'>
-      <p>Form Learning</p>
+    <div className='flex h-screen justify-center items-center bg-gray-100'>
+      <LoginForm />
     </div>
   )
 }
