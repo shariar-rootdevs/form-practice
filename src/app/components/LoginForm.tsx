@@ -13,11 +13,18 @@ export default function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<loginFormType>({ resolver: zodResolver(loginSchema) })
 
   function onSubmit(data: loginFormType) {
-    console.log('Submitted data is', data)
+    console.log('Submitting data ...', data)
+
+    return new Promise<void>(resolve => {
+      setTimeout(() => {
+        console.log('Data submitted after delay')
+        resolve()
+      }, 2000)
+    })
   }
 
   return (
@@ -36,11 +43,10 @@ export default function LoginForm() {
               id='email'
               placeholder='Enter your email'
               autoComplete='email'
-              required
               className='border border-gray-400 rounded-md px-3 py-2 w-full focus:outline-none focus:border-blue-500'
             />
             {errors && errors.email && (
-              <p className='text-md text-red-400'>{errors.email.message}</p>
+              <p className='text-md text-red-500'>{errors.email.message}</p>
             )}
           </div>
 
@@ -55,12 +61,9 @@ export default function LoginForm() {
                 {...register('password')}
                 placeholder='Enter your password'
                 autoComplete='current-password'
-                required
                 className='px-3 py-2 w-full pr-10 outline-none'
               />
-              {errors && errors.password && (
-                <p className='text-md text-red-400'>{errors.password.message}</p>
-              )}
+
               {showPassword ? (
                 <EyeOff
                   onClick={() => setShowPassword(prev => !prev)}
@@ -77,13 +80,25 @@ export default function LoginForm() {
                 />
               )}
             </div>
+
+            {errors && errors.password && (
+              <p className='text-md text-red-500'>{errors.password.message}</p>
+            )}
           </div>
 
           <button
             type='submit'
-            className='bg-blue-500 px-4 py-2 rounded-md text-white font-medium cursor-pointer w-full hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400'
+            disabled={isSubmitting}
+            className={`flex items-center justify-center gap-2 px-4 py-2 rounded-md text-white font-medium w-full focus:outline-none focus:ring-2 transition-colors duration-300 ${
+              isSubmitting
+                ? 'bg-blue-400 cursor-wait'
+                : 'bg-blue-500 hover:bg-blue-600 focus:ring-blue-400'
+            }`}
           >
-            Submit
+            {isSubmitting && (
+              <div className='w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin'></div>
+            )}
+            {isSubmitting ? 'Submitting...' : 'Submit'}
           </button>
         </div>
       </form>
