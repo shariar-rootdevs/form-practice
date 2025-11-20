@@ -1,7 +1,9 @@
+import ForgotPasswordForm from './components/ForgotPasswordForm'
+
 export default function page() {
   return (
     <div className='flex h-screen justify-center items-center'>
-      <p>Form Learning</p>
+      <ForgotPasswordForm />
     </div>
   )
 }
