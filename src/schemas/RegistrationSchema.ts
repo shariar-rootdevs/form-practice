@@ -6,7 +6,7 @@ export const registrationSchema = z
     password: z.string().min(5, 'Password must be at least 5 characters'),
     confirmPassword: z.string(),
     age: z.number(),
-    email: z.string().email('Invalid email'),
+    email: z.string().min(1, 'Email is required').email({ message: 'Invalid Email ' }),
     confirmEmail: z.string(),
   })
   // 1️⃣ username cannot contain spaces

@@ -32,7 +32,7 @@ export default function RegistrationForm() {
 
   return (
     <div className='min-w-lg mx-auto mt-10 px-4 py-6 bg-white rounded-xl shadow-md'>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <h2 className='text-center text-2xl font-bold mb-6'>Registration</h2>
 
         <div className='flex flex-col gap-4'>
