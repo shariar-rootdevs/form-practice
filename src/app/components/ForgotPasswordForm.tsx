@@ -1,6 +1,7 @@
 'use client'
 import { forgotPasswordSchema } from '@/schemas/forgotPasswordSchema'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import z from 'zod'
 export default function ForgotPasswordForm() {
@@ -9,12 +10,42 @@ export default function ForgotPasswordForm() {
   const {
     register,
     handleSubmit,
+    watch,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<forgotPasswordFormType>({ resolver: zodResolver(forgotPasswordSchema) })
 
   function onSubmit(data: forgotPasswordFormType) {
     console.log('Submitting data ...', data)
   }
+
+  const myEmail = watch('email')
+  console.log('Email Value from watch method', myEmail)
+
+  useEffect(() => {
+    if (!myEmail || !myEmail.includes('@')) return
+
+    // debouncing
+    const handler = setTimeout(() => {
+      const fetchEmail = async () => {
+        try {
+          const response = await fetch(`/api/check-email?email=${encodeURIComponent(myEmail)}`)
+          const data = await response.json()
+
+          if (!data.exists) {
+            setError('email', { type: 'manual', message: 'Email is not found' })
+          }
+        } catch (error) {
+          if (error instanceof Error) console.log(error.message)
+        }
+      }
+
+      fetchEmail() // call the async function
+    }, 500) // 500ms delay
+
+    return () => clearTimeout(handler)
+  }, [myEmail, setError])
+
   return (
     <div className='min-w-lg mx-auto mt-10 px-4 py-6 bg-white rounded-2xl shadow-md'>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
