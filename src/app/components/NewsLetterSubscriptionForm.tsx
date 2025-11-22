@@ -1,12 +1,13 @@
 'use client'
 import { newsLetterFromSchema } from '@/schemas/newsLetterSchema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import z from 'zod'
+import TermsAndConditionModal from './TermsAndConditionModal'
 
 export default function NewsLetterSubscriptionForm() {
-  // const [validEmail, setValidEmail] = useState<boolean>(false)
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   type newsLetterFormType = z.infer<typeof newsLetterFromSchema>
   const {
     register,
@@ -21,6 +22,7 @@ export default function NewsLetterSubscriptionForm() {
   }
 
   const myEmail = watch('email')
+  const isTermAccepted = watch('termsAccepted')
   console.log('Email Value from watch method', myEmail)
 
   useEffect(() => {
@@ -76,12 +78,33 @@ export default function NewsLetterSubscriptionForm() {
             )}
           </div>
 
+          <div className='flex gap-2 items-center'>
+            <input
+              type='checkbox'
+              id='termsAndConditions'
+              className='h-4 w-4 cursor-pointer'
+              {...register('termsAccepted')}
+            />
+
+            <label htmlFor='termsAndConditions'>
+              <p className='text-sm'>
+                I accepted And Agree to The{' '}
+                <span
+                  onClick={() => setIsModalOpen(true)}
+                  className='text-blue-500 font-bold underline cursor-pointer'
+                >
+                  Terms of Use
+                </span>{' '}
+              </p>
+            </label>
+            <br></br>
+          </div>
           <button
             type='submit'
-            disabled={isSubmitting || !!errors.email}
+            disabled={isSubmitting || !!errors.email || !isTermAccepted}
             className={`flex items-center justify-center gap-2 px-4 py-2 rounded-md text-white font-medium w-full transition-colors duration-300 
     ${
-      isSubmitting || !!errors.email
+      isSubmitting || !!errors.email || !isTermAccepted
         ? 'bg-gray-300 cursor-not-allowed'
         : 'bg-blue-500 hover:bg-blue-600 cursor-pointer'
     }`}
@@ -93,6 +116,8 @@ export default function NewsLetterSubscriptionForm() {
           </button>
         </div>
       </form>
+
+      {isModalOpen && <TermsAndConditionModal setIsModalOpen={setIsModalOpen} />}
     </div>
   )
 }
